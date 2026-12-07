@@ -4,10 +4,7 @@ use crate::config;
 use crate::services as svc;
 use crate::tui::messages::{ServiceCommand, ServiceResult};
 
-pub async fn run(
-    mut rx: mpsc::Receiver<ServiceCommand>,
-    tx: mpsc::Sender<ServiceResult>,
-) {
+pub async fn run(mut rx: mpsc::Receiver<ServiceCommand>, tx: mpsc::Sender<ServiceResult>) {
     while let Some(cmd) = rx.recv().await {
         let tx = tx.clone();
         tokio::spawn(async move {
@@ -38,20 +35,17 @@ async fn handle(cmd: ServiceCommand) -> ServiceResult {
         },
         ServiceCommand::StopSession { req_id, stop_time } => stop_session(req_id, stop_time).await,
         ServiceCommand::PushPending { req_id } => push_pending(req_id).await,
-        ServiceCommand::EditPending {
-            req_id,
-            idx,
-            patch,
-        } => edit_pending(req_id, idx, patch),
+        ServiceCommand::EditPending { req_id, idx, patch } => edit_pending(req_id, idx, patch),
         ServiceCommand::RemovePending { req_id, idx } => remove_pending(req_id, idx),
-        ServiceCommand::SetActiveDate { req_id, date } => match svc::sessions::set_active_date(date)
-        {
-            Ok(()) => ServiceResult::ActiveDateChanged { req_id, date },
-            Err(e) => ServiceResult::Error {
-                req_id,
-                message: format!("set date: {e}"),
-            },
-        },
+        ServiceCommand::SetActiveDate { req_id, date } => {
+            match svc::sessions::set_active_date(date) {
+                Ok(()) => ServiceResult::ActiveDateChanged { req_id, date },
+                Err(e) => ServiceResult::Error {
+                    req_id,
+                    message: format!("set date: {e}"),
+                },
+            }
+        }
         ServiceCommand::SearchProjects {
             req_id,
             board_id,
@@ -119,11 +113,7 @@ async fn stop_session(req_id: u64, stop_time: String) -> ServiceResult {
             }
         }
     };
-    let project = match cfg
-        .projects
-        .iter()
-        .find(|p| p.code == session.project_code)
-    {
+    let project = match cfg.projects.iter().find(|p| p.code == session.project_code) {
         Some(p) => p,
         None => {
             return ServiceResult::Error {
@@ -343,7 +333,10 @@ fn add_project_board(
             message: e.to_string(),
         };
     }
-    ServiceResult::ConfigChanged { req_id, config: cfg }
+    ServiceResult::ConfigChanged {
+        req_id,
+        config: cfg,
+    }
 }
 
 fn add_project_clock(
@@ -380,7 +373,10 @@ fn add_project_clock(
             message: e.to_string(),
         };
     }
-    ServiceResult::ConfigChanged { req_id, config: cfg }
+    ServiceResult::ConfigChanged {
+        req_id,
+        config: cfg,
+    }
 }
 
 fn remove_project_integration(
@@ -404,7 +400,10 @@ fn remove_project_integration(
             message: e.to_string(),
         };
     }
-    ServiceResult::ConfigChanged { req_id, config: cfg }
+    ServiceResult::ConfigChanged {
+        req_id,
+        config: cfg,
+    }
 }
 
 fn auth_login_board(
@@ -427,7 +426,10 @@ fn auth_login_board(
             message: e.to_string(),
         };
     }
-    ServiceResult::ConfigChanged { req_id, config: cfg }
+    ServiceResult::ConfigChanged {
+        req_id,
+        config: cfg,
+    }
 }
 
 fn auth_login_clock(
@@ -450,7 +452,10 @@ fn auth_login_clock(
             message: e.to_string(),
         };
     }
-    ServiceResult::ConfigChanged { req_id, config: cfg }
+    ServiceResult::ConfigChanged {
+        req_id,
+        config: cfg,
+    }
 }
 
 fn auth_logout_board(req_id: u64, id: String) -> ServiceResult {
@@ -469,7 +474,10 @@ fn auth_logout_board(req_id: u64, id: String) -> ServiceResult {
             message: e.to_string(),
         };
     }
-    ServiceResult::ConfigChanged { req_id, config: cfg }
+    ServiceResult::ConfigChanged {
+        req_id,
+        config: cfg,
+    }
 }
 
 fn auth_logout_clock(req_id: u64, id: String) -> ServiceResult {
@@ -488,5 +496,8 @@ fn auth_logout_clock(req_id: u64, id: String) -> ServiceResult {
             message: e.to_string(),
         };
     }
-    ServiceResult::ConfigChanged { req_id, config: cfg }
+    ServiceResult::ConfigChanged {
+        req_id,
+        config: cfg,
+    }
 }

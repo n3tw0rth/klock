@@ -8,9 +8,7 @@ use crate::boards::{RemoteProject, RemoteTask};
 use crate::config::models::{BoardPlatform, ClockPlatform, ProjectConfig};
 use crate::services::projects::ClockOption;
 use crate::tui::app::App;
-use crate::tui::modal::{
-    AuthDraft, AuthFieldFocus, EditPendingFocus, Modal, PendingEditDraft,
-};
+use crate::tui::modal::{AuthDraft, AuthFieldFocus, EditPendingFocus, Modal, PendingEditDraft};
 use crate::tui::widgets::date_picker::DatePickerState;
 use crate::tui::widgets::time_input::TimeInputState;
 
@@ -34,7 +32,9 @@ pub fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
 }
 
 pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
-    let Some(modal) = app.modals.last() else { return; };
+    let Some(modal) = app.modals.last() else {
+        return;
+    };
     match modal {
         Modal::Confirm { title, body, .. } => {
             super::confirm::draw(frame, area, title, body);
@@ -66,7 +66,11 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
                 &mut list_state,
             );
         }
-        Modal::AddProjectPickBoard { code, options, state } => {
+        Modal::AddProjectPickBoard {
+            code,
+            options,
+            state,
+        } => {
             let items: Vec<String> = options
                 .iter()
                 .map(|b| format!("{}  {}  ({})", b.id, b.email, b.base_url))
@@ -81,7 +85,11 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
                 &mut list_state,
             );
         }
-        Modal::AddProjectPickClock { code, options, state } => {
+        Modal::AddProjectPickClock {
+            code,
+            options,
+            state,
+        } => {
             let items: Vec<String> = options.iter().map(clock_option_label).collect();
             let mut list_state = state.clone();
             draw_pick_list(
@@ -104,7 +112,11 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
             );
         }
         Modal::AddProjectSearchResults {
-            code, results, state, loading, ..
+            code,
+            results,
+            state,
+            loading,
+            ..
         } => {
             draw_search_results(
                 frame,
@@ -116,7 +128,11 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
                 app,
             );
         }
-        Modal::PickIntegrationToRemove { code, options, state } => {
+        Modal::PickIntegrationToRemove {
+            code,
+            options,
+            state,
+        } => {
             let items: Vec<String> = options
                 .iter()
                 .map(|r| format!("[{}] {}", r.kind.label(), r.label))
@@ -132,12 +148,7 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
             );
         }
         Modal::PickProject { state } => {
-            let items: Vec<String> = app
-                .config
-                .projects
-                .iter()
-                .map(project_label)
-                .collect();
+            let items: Vec<String> = app.config.projects.iter().map(project_label).collect();
             let mut list_state = state.clone();
             draw_pick_list(
                 frame,
@@ -148,7 +159,11 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
                 &mut list_state,
             );
         }
-        Modal::SearchTaskQuery { project_code, input, .. } => {
+        Modal::SearchTaskQuery {
+            project_code,
+            input,
+            ..
+        } => {
             draw_text_prompt(
                 frame,
                 area,
@@ -192,7 +207,10 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
             draw_time_prompt(
                 frame,
                 area,
-                &format!("End time (optional) — [{}] {}", draft.task.key, draft.task.title),
+                &format!(
+                    "End time (optional) — [{}] {}",
+                    draft.task.key, draft.task.title
+                ),
                 "HHMM or blank to leave open. Enter to start session.",
                 input,
             );
@@ -230,7 +248,11 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
                 &mut list_state,
             );
         }
-        Modal::AuthLoginForm { draft, focus, error } => {
+        Modal::AuthLoginForm {
+            draft,
+            focus,
+            error,
+        } => {
             draw_auth_form(frame, area, draft, *focus, error.as_deref());
         }
         Modal::DatePicker { state } => {
@@ -564,16 +586,15 @@ fn draw_task_results(
 
     let status = if loading {
         Paragraph::new(Line::from(vec![
-            Span::styled(app.spinner.glyph().to_string(), Style::default().fg(Color::Yellow)),
+            Span::styled(
+                app.spinner.glyph().to_string(),
+                Style::default().fg(Color::Yellow),
+            ),
             Span::raw("  Searching…"),
         ]))
     } else {
-        Paragraph::new(format!(
-            "{}/{} match(es).",
-            filtered.len(),
-            results.len()
-        ))
-        .style(Style::default().fg(Color::DarkGray))
+        Paragraph::new(format!("{}/{} match(es).", filtered.len(), results.len()))
+            .style(Style::default().fg(Color::DarkGray))
     };
     frame.render_widget(status, layout[1]);
 
@@ -635,7 +656,10 @@ fn draw_search_results(
 
     let hint_para = if loading {
         Paragraph::new(Line::from(vec![
-            Span::styled(app.spinner.glyph().to_string(), Style::default().fg(Color::Yellow)),
+            Span::styled(
+                app.spinner.glyph().to_string(),
+                Style::default().fg(Color::Yellow),
+            ),
             Span::raw("  Searching…"),
         ]))
     } else {

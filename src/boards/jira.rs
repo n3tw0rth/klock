@@ -69,7 +69,10 @@ struct JiraAssignee {
 #[async_trait]
 impl Board for JiraBoard {
     async fn search_projects(&self, query: &str) -> Result<Vec<RemoteProject>> {
-        let url = format!("{}/rest/api/3/project/search?query={}", self.base_url, query);
+        let url = format!(
+            "{}/rest/api/3/project/search?query={}",
+            self.base_url, query
+        );
         let resp = self
             .client
             .get(&url)

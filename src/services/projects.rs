@@ -70,9 +70,7 @@ pub fn derive_jira_clock_from_board(cfg: &mut AppConfig, board_id: &str) -> Resu
         .clone();
 
     if let Some(existing) = cfg.clocks.iter().find(|c| {
-        c.platform == ClockPlatform::Jira
-            && c.base_url == board.base_url
-            && c.email == board.email
+        c.platform == ClockPlatform::Jira && c.base_url == board.base_url && c.email == board.email
     }) {
         return Ok(existing.id.clone());
     }

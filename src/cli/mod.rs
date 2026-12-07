@@ -1,7 +1,11 @@
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(name = "klock", version, about = "Track time from Jira/ClickUp boards to Jira Worklog/Clockify")]
+#[command(
+    name = "klock",
+    version,
+    about = "Track time from Jira/ClickUp boards to Jira Worklog/Clockify"
+)]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Option<Commands>,
@@ -85,9 +89,7 @@ pub enum PendingAction {
         description: Option<String>,
     },
     /// Remove a pending entry by its index
-    Remove {
-        idx: u32,
-    },
+    Remove { idx: u32 },
     /// Push all pending entries to Clockify
     Push {
         /// Skip confirmation prompt

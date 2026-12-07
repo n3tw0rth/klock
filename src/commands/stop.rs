@@ -21,7 +21,10 @@ pub async fn handle(at: Option<String>) -> Result<()> {
         .iter()
         .find(|p| p.code == session.project_code)
         .ok_or_else(|| {
-            KlockError::NotFound(format!("Project '{}' not found in config", session.project_code))
+            KlockError::NotFound(format!(
+                "Project '{}' not found in config",
+                session.project_code
+            ))
         })?;
 
     for clock_id in &project.clock_ids {

@@ -26,7 +26,11 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     let hints = if app.modals.is_empty() {
         tabs::keybindings_hint(app)
     } else {
-        vec![("Enter", "confirm"), ("Esc", "cancel"), ("Tab", "next field")]
+        vec![
+            ("Enter", "confirm"),
+            ("Esc", "cancel"),
+            ("Tab", "next field"),
+        ]
     };
     let hint_refs: Vec<(&str, &str)> = hints.iter().map(|(k, v)| (*k, *v)).collect();
     status_bar::draw(frame, layout[2], &hint_refs);

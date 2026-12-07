@@ -43,12 +43,7 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
             .add_modifier(Modifier::BOLD),
     );
 
-    let rows: Vec<Row> = app
-        .pending
-        .entries
-        .iter()
-        .map(|e| build_row(e))
-        .collect();
+    let rows: Vec<Row> = app.pending.entries.iter().map(|e| build_row(e)).collect();
 
     let widths = [
         Constraint::Length(5),

@@ -20,10 +20,7 @@ pub fn draw(
         .borders(Borders::ALL)
         .title(format!(" {title} "))
         .border_style(border_style);
-    let list_items: Vec<ListItem> = items
-        .iter()
-        .map(|s| ListItem::new(s.clone()))
-        .collect();
+    let list_items: Vec<ListItem> = items.iter().map(|s| ListItem::new(s.clone())).collect();
     let list = List::new(list_items)
         .block(block)
         .highlight_style(

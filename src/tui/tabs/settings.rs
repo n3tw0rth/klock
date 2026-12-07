@@ -75,10 +75,7 @@ fn draw_pane(
         return;
     }
 
-    let list_items: Vec<ListItem> = items
-        .iter()
-        .map(|s| ListItem::new(s.clone()))
-        .collect();
+    let list_items: Vec<ListItem> = items.iter().map(|s| ListItem::new(s.clone())).collect();
     let list = List::new(list_items)
         .block(block)
         .highlight_style(

@@ -44,10 +44,9 @@ pub async fn run() -> Result<()> {
             .map_err(|e| KlockError::ConfigError(format!("draw: {e}")))?;
         match bus.next().await {
             Some(Event::Key(k))
-                if matches!(
-                    k.code,
-                    crossterm::event::KeyCode::Char('c')
-                ) && k.modifiers.contains(crossterm::event::KeyModifiers::CONTROL) =>
+                if matches!(k.code, crossterm::event::KeyCode::Char('c'))
+                    && k.modifiers
+                        .contains(crossterm::event::KeyModifiers::CONTROL) =>
             {
                 break;
             }

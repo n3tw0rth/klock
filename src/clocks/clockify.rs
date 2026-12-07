@@ -198,9 +198,7 @@ impl Clock for ClockifyClock {
             task_id: None,
         };
 
-        let url = format!(
-            "https://api.clockify.me/api/v1/workspaces/{workspace_id}/time-entries"
-        );
+        let url = format!("https://api.clockify.me/api/v1/workspaces/{workspace_id}/time-entries");
         let resp = self
             .client
             .post(&url)

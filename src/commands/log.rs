@@ -45,7 +45,10 @@ async fn show_summary() -> Result<()> {
     let cfg = config::load_config()?;
     let active_date = config::load_active_date()?;
 
-    println!("Date: {}", active_date.format("%Y-%m-%d").to_string().bold());
+    println!(
+        "Date: {}",
+        active_date.format("%Y-%m-%d").to_string().bold()
+    );
     println!("{}", "─".repeat(40));
 
     if cfg.projects.is_empty() {

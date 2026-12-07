@@ -42,10 +42,7 @@ fn draw_session_card(frame: &mut Frame, app: &App, area: Rect) {
         }
         Some(s) => {
             let elapsed = Local::now().signed_duration_since(s.started_at);
-            let key = s
-                .task_key
-                .clone()
-                .unwrap_or_else(|| s.task_id.clone());
+            let key = s.task_key.clone().unwrap_or_else(|| s.task_id.clone());
             let title_line = Line::from(vec![
                 Span::styled(
                     format!("[{key}] "),
@@ -66,10 +63,7 @@ fn draw_session_card(frame: &mut Frame, app: &App, area: Rect) {
                 Span::raw(s.active_date.format("%Y-%m-%d").to_string()),
                 Span::raw("   "),
                 Span::styled("elapsed: ", Style::default().fg(Color::DarkGray)),
-                Span::styled(
-                    format_elapsed(elapsed),
-                    Style::default().fg(Color::Yellow),
-                ),
+                Span::styled(format_elapsed(elapsed), Style::default().fg(Color::Yellow)),
             ]);
             let start_line = if let Some(start) = &s.start_time_override {
                 Line::from(vec![
@@ -86,10 +80,7 @@ fn draw_session_card(frame: &mut Frame, app: &App, area: Rect) {
 }
 
 fn draw_summary_table(frame: &mut Frame, app: &App, area: Rect) {
-    let title = format!(
-        " Summary — {} ",
-        app.active_date.format("%Y-%m-%d")
-    );
+    let title = format!(" Summary — {} ", app.active_date.format("%Y-%m-%d"));
     let mut block = Block::default()
         .borders(Borders::ALL)
         .title(title)
@@ -130,8 +121,7 @@ fn draw_summary_table(frame: &mut Frame, app: &App, area: Rect) {
             let hours_cell = match &r.hours {
                 Ok(h) => {
                     total += *h;
-                    Cell::from(format!("{:.1}h", h))
-                        .style(Style::default().fg(Color::Yellow))
+                    Cell::from(format!("{:.1}h", h)).style(Style::default().fg(Color::Yellow))
                 }
                 Err(e) => Cell::from(e.clone()).style(Style::default().fg(Color::Red)),
             };
