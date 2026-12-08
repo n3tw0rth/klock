@@ -19,6 +19,12 @@
 cargo install --path .
 ```
 
+The terminal UI (`klock` with no subcommand) is off by default. To build it:
+
+```sh
+cargo install --path . --features tui
+```
+
 ## Quick start
 
 ```sh

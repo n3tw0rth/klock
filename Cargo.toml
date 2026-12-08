@@ -24,12 +24,25 @@ dirs = "5"
 async-trait = "0.1"
 base64 = "0.22"
 colored = "2"
-ratatui = "0.28"
-crossterm = { version = "0.28", features = ["event-stream"] }
-tui-input = "0.10"
-nucleo-matcher = "0.3"
-unicode-width = "0.2"
-futures = "0.3"
+# TUI-only dependencies, enabled by the `tui` feature.
+ratatui = { version = "0.28", optional = true }
+crossterm = { version = "0.28", features = ["event-stream"], optional = true }
+tui-input = { version = "0.10", optional = true }
+nucleo-matcher = { version = "0.3", optional = true }
+unicode-width = { version = "0.2", optional = true }
+futures = { version = "0.3", optional = true }
+
+[features]
+default = []
+# The TUI is off by default while the CLI is the focus. Build it with `--features tui`.
+tui = [
+    "dep:ratatui",
+    "dep:crossterm",
+    "dep:tui-input",
+    "dep:nucleo-matcher",
+    "dep:unicode-width",
+    "dep:futures",
+]
 
 [dev-dependencies]
 tokio-test = "0.4"

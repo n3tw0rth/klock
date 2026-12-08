@@ -6,6 +6,7 @@ mod config;
 mod error;
 mod services;
 mod session;
+#[cfg(feature = "tui")]
 mod tui;
 mod utils;
 
@@ -25,7 +26,10 @@ async fn main() {
 
 async fn run(cli: Cli) -> anyhow::Result<()> {
     match cli.command {
+        #[cfg(feature = "tui")]
         None => tui::run().await?,
+        #[cfg(not(feature = "tui"))]
+        None => <Cli as clap::CommandFactory>::command().print_help()?,
         Some(Commands::Auth { action }) => commands::auth::handle(action).await?,
         Some(Commands::Add {
             project_code,
