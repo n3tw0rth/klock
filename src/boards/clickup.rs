@@ -58,10 +58,7 @@ struct ClickUpAssignee {
 #[async_trait]
 impl Board for ClickUpBoard {
     async fn search_projects(&self, query: &str) -> Result<Vec<RemoteProject>> {
-        let url = format!(
-            "https://api.clickup.com/api/v2/team/{}/space",
-            self.team_id
-        );
+        let url = format!("https://api.clickup.com/api/v2/team/{}/space", self.team_id);
         let resp = self
             .client
             .get(&url)

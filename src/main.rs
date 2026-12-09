@@ -31,9 +31,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             project_code,
             search_string,
         }) => commands::add::handle(project_code, search_string).await?,
-        Some(Commands::Remove { project_code }) => {
-            commands::remove::handle(project_code).await?
-        }
+        Some(Commands::Remove { project_code }) => commands::remove::handle(project_code).await?,
         Some(Commands::Start {
             project_code,
             search_string,

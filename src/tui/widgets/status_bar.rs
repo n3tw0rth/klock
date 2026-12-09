@@ -22,7 +22,6 @@ pub fn draw(frame: &mut Frame, area: Rect, hints: &[(&str, &str)]) {
             Style::default().fg(Color::Gray),
         ));
     }
-    let para = Paragraph::new(Line::from(spans))
-        .style(Style::default().bg(Color::Reset));
+    let para = Paragraph::new(Line::from(spans)).style(Style::default().bg(Color::Reset));
     frame.render_widget(para, area);
 }

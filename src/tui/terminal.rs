@@ -23,7 +23,8 @@ impl TerminalGuard {
         execute!(stdout, EnterAlternateScreen)
             .map_err(|e| KlockError::ConfigError(e.to_string()))?;
         let backend = CrosstermBackend::new(stdout);
-        let terminal = Terminal::new(backend).map_err(|e| KlockError::ConfigError(e.to_string()))?;
+        let terminal =
+            Terminal::new(backend).map_err(|e| KlockError::ConfigError(e.to_string()))?;
         Ok(Self { terminal })
     }
 }

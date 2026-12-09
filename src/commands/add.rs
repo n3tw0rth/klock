@@ -4,8 +4,8 @@ use crate::boards::build_board;
 use crate::config;
 use crate::error::{KlockError, Result};
 use crate::services::projects::{
-    clock_options_for, derive_jira_clock_from_board, link_board_to_project,
-    link_clock_to_project, ClockOption,
+    clock_options_for, derive_jira_clock_from_board, link_board_to_project, link_clock_to_project,
+    ClockOption,
 };
 use crate::session::{fuzzy_select, prompt_select, prompt_text};
 
@@ -50,7 +50,9 @@ pub async fn handle(project_code: Option<String>, search_string: Option<String>)
             .map_err(|e| KlockError::NetworkError(format!("Failed to search projects: {e}")))?;
 
         if projects.is_empty() {
-            return Err(KlockError::NotFound(format!("No projects found for '{query}'")));
+            return Err(KlockError::NotFound(format!(
+                "No projects found for '{query}'"
+            )));
         }
 
         let selected = fuzzy_select(

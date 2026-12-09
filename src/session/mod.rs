@@ -27,7 +27,8 @@ pub fn prompt_text(label: &str, default: Option<&str>) -> Result<String> {
     if let Some(d) = default {
         t = t.with_default(d);
     }
-    t.prompt().map_err(|e| KlockError::ConfigError(e.to_string()))
+    t.prompt()
+        .map_err(|e| KlockError::ConfigError(e.to_string()))
 }
 
 pub fn prompt_password(label: &str) -> Result<String> {
@@ -63,7 +64,9 @@ pub fn prompt_time(label: &str, default: Option<&str>) -> Result<String> {
         if let Some(d) = default {
             t = t.with_default(d);
         }
-        let val = t.prompt().map_err(|e| KlockError::ConfigError(e.to_string()))?;
+        let val = t
+            .prompt()
+            .map_err(|e| KlockError::ConfigError(e.to_string()))?;
         match parse_hhmm(&val) {
             Ok(s) => return Ok(s),
             Err(_) => eprintln!("Invalid time format. Use HHMM (e.g. 0930) or 'now'."),

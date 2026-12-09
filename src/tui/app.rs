@@ -164,14 +164,12 @@ impl App {
         match self.tab {
             Tab::Settings => {
                 let (state, len) = match self.settings_ui.focus {
-                    SettingsFocus::Boards => (
-                        &mut self.settings_ui.board_state,
-                        self.config.boards.len(),
-                    ),
-                    SettingsFocus::Clocks => (
-                        &mut self.settings_ui.clock_state,
-                        self.config.clocks.len(),
-                    ),
+                    SettingsFocus::Boards => {
+                        (&mut self.settings_ui.board_state, self.config.boards.len())
+                    }
+                    SettingsFocus::Clocks => {
+                        (&mut self.settings_ui.clock_state, self.config.clocks.len())
+                    }
                 };
                 scroll_list::handle_key(state, key, len)
             }
@@ -181,7 +179,12 @@ impl App {
                     return false;
                 }
                 use crossterm::event::KeyCode;
-                let cur = self.pending_ui.table_state.selected().unwrap_or(0).min(len - 1);
+                let cur = self
+                    .pending_ui
+                    .table_state
+                    .selected()
+                    .unwrap_or(0)
+                    .min(len - 1);
                 let new = match key.code {
                     KeyCode::Char('j') | KeyCode::Down => (cur + 1).min(len - 1),
                     KeyCode::Char('k') | KeyCode::Up => cur.saturating_sub(1),
@@ -204,7 +207,9 @@ impl App {
 
     fn handle_modal_key(&mut self, key: crossterm::event::KeyEvent) {
         use crossterm::event::KeyCode;
-        let Some(top) = self.modals.last() else { return; };
+        let Some(top) = self.modals.last() else {
+            return;
+        };
         match top {
             Modal::Confirm { on_confirm, .. } => match key.code {
                 KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
@@ -223,7 +228,9 @@ impl App {
             Modal::AddProjectPickBoard { .. } => self.handle_add_project_pick_board_key(key),
             Modal::AddProjectPickClock { .. } => self.handle_add_project_pick_clock_key(key),
             Modal::AddProjectSearchQuery { .. } => self.handle_add_project_search_query_key(key),
-            Modal::AddProjectSearchResults { .. } => self.handle_add_project_search_results_key(key),
+            Modal::AddProjectSearchResults { .. } => {
+                self.handle_add_project_search_results_key(key)
+            }
             Modal::PickIntegrationToRemove { .. } => self.handle_pick_integration_key(key),
             Modal::PickProject { .. } => self.handle_pick_project_key(key),
             Modal::SearchTaskQuery { .. } => self.handle_search_task_query_key(key),
@@ -327,7 +334,12 @@ impl App {
 
     fn handle_auth_login_form_key(&mut self, key: crossterm::event::KeyEvent) {
         use crossterm::event::KeyCode;
-        let Some(Modal::AuthLoginForm { draft, focus, error }) = self.modals.last_mut() else {
+        let Some(Modal::AuthLoginForm {
+            draft,
+            focus,
+            error,
+        }) = self.modals.last_mut()
+        else {
             return;
         };
         match key.code {
@@ -503,7 +515,11 @@ impl App {
                         .map(|t| format!("{} {} {}", t.key, t.title, t.status))
                         .collect();
                     *filtered = fuzzy_select::recompute(&labels, query.value());
-                    if state.selected().map(|i| i >= filtered.len()).unwrap_or(true) {
+                    if state
+                        .selected()
+                        .map(|i| i >= filtered.len())
+                        .unwrap_or(true)
+                    {
                         state.select(if filtered.is_empty() { None } else { Some(0) });
                     }
                 }
@@ -671,11 +687,7 @@ impl App {
                 };
                 self.modals.pop();
                 let req_id = self.issue_req(InflightKind::EditPending);
-                self.send(ServiceCommand::EditPending {
-                    req_id,
-                    idx,
-                    patch,
-                });
+                self.send(ServiceCommand::EditPending { req_id, idx, patch });
             }
             _ => {
                 let input = match focus {
@@ -739,9 +751,8 @@ impl App {
                     // Board flow
                     let boards = self.config.boards.clone();
                     if boards.is_empty() {
-                        self.toast = Some(Toast::error(
-                            "No board integrations. Run auth login first.",
-                        ));
+                        self.toast =
+                            Some(Toast::error("No board integrations. Run auth login first."));
                         return;
                     }
                     let mut s = ListState::default();
@@ -1415,11 +1426,7 @@ fn field_input_mut(draft: &mut AuthDraft, field: AuthFieldFocus) -> &mut Input {
     }
 }
 
-fn next_visible_focus(
-    draft: &AuthDraft,
-    current: AuthFieldFocus,
-    reverse: bool,
-) -> AuthFieldFocus {
+fn next_visible_focus(draft: &AuthDraft, current: AuthFieldFocus, reverse: bool) -> AuthFieldFocus {
     let visible = draft.visible_fields();
     let idx = visible.iter().position(|f| *f == current).unwrap_or(0);
     let new_idx = if reverse {
@@ -1471,9 +1478,7 @@ fn submit_auth_form(
                 team_id,
             };
             if crate::services::auth::duplicate_board_exists(cfg, &bdraft) {
-                return Err(
-                    "An integration with this platform/URL/email already exists.".into(),
-                );
+                return Err("An integration with this platform/URL/email already exists.".into());
             }
             Ok((
                 ServiceCommand::AuthLoginBoard {
@@ -1508,9 +1513,7 @@ fn submit_auth_form(
                 email,
             };
             if crate::services::auth::duplicate_clock_exists(cfg, &cdraft) {
-                return Err(
-                    "An integration with this platform/URL/email already exists.".into(),
-                );
+                return Err("An integration with this platform/URL/email already exists.".into());
             }
             Ok((
                 ServiceCommand::AuthLoginClock {
@@ -1526,20 +1529,16 @@ fn submit_auth_form(
 
 fn with_req_id(cmd: ServiceCommand, req_id: u64) -> ServiceCommand {
     match cmd {
-        ServiceCommand::AuthLoginBoard { draft, secret, .. } => {
-            ServiceCommand::AuthLoginBoard {
-                req_id,
-                draft,
-                secret,
-            }
-        }
-        ServiceCommand::AuthLoginClock { draft, secret, .. } => {
-            ServiceCommand::AuthLoginClock {
-                req_id,
-                draft,
-                secret,
-            }
-        }
+        ServiceCommand::AuthLoginBoard { draft, secret, .. } => ServiceCommand::AuthLoginBoard {
+            req_id,
+            draft,
+            secret,
+        },
+        ServiceCommand::AuthLoginClock { draft, secret, .. } => ServiceCommand::AuthLoginClock {
+            req_id,
+            draft,
+            secret,
+        },
         other => other,
     }
 }
@@ -1550,11 +1549,14 @@ fn build_unlink_confirm(
     pending: &PendingStore,
 ) -> (String, String) {
     let title = format!("Unlink {} from {}?", picked.kind.label(), code);
-    let mut body = format!("Remove [{}] {} from project {code}.", picked.kind.label(), picked.label);
+    let mut body = format!(
+        "Remove [{}] {} from project {code}.",
+        picked.kind.label(),
+        picked.label
+    );
     if picked.kind == IntegrationKind::Clock {
-        let affected = crate::services::projects::pending_affected_by_clock_unlink(
-            pending, &picked.id,
-        );
+        let affected =
+            crate::services::projects::pending_affected_by_clock_unlink(pending, &picked.id);
         if !affected.is_empty() {
             body.push_str(&format!(
                 "\n\nWarning: {} pending entry(ies) reference this clock (#{}).",

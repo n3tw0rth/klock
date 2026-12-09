@@ -40,11 +40,7 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
         .map(|p| ListItem::new(p.code.clone()))
         .collect();
     let list = List::new(items)
-        .block(
-            Block::default()
-                .borders(Borders::RIGHT)
-                .title(" Code "),
-        )
+        .block(Block::default().borders(Borders::RIGHT).title(" Code "))
         .highlight_style(
             Style::default()
                 .add_modifier(Modifier::REVERSED)

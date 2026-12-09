@@ -25,18 +25,22 @@ pub fn parse_hhmm(input: &str) -> Result<String> {
 }
 
 pub fn hhmm_diff_hours(start: &str, stop: &str) -> Result<f32> {
-    let start_h: u32 = start.get(0..2).and_then(|h| h.parse().ok()).ok_or_else(|| {
-        KlockError::SessionError(format!("Invalid start time '{start}'."))
-    })?;
-    let start_m: u32 = start.get(2..4).and_then(|m| m.parse().ok()).ok_or_else(|| {
-        KlockError::SessionError(format!("Invalid start time '{start}'."))
-    })?;
-    let stop_h: u32 = stop.get(0..2).and_then(|h| h.parse().ok()).ok_or_else(|| {
-        KlockError::SessionError(format!("Invalid stop time '{stop}'."))
-    })?;
-    let stop_m: u32 = stop.get(2..4).and_then(|m| m.parse().ok()).ok_or_else(|| {
-        KlockError::SessionError(format!("Invalid stop time '{stop}'."))
-    })?;
+    let start_h: u32 = start
+        .get(0..2)
+        .and_then(|h| h.parse().ok())
+        .ok_or_else(|| KlockError::SessionError(format!("Invalid start time '{start}'.")))?;
+    let start_m: u32 = start
+        .get(2..4)
+        .and_then(|m| m.parse().ok())
+        .ok_or_else(|| KlockError::SessionError(format!("Invalid start time '{start}'.")))?;
+    let stop_h: u32 = stop
+        .get(0..2)
+        .and_then(|h| h.parse().ok())
+        .ok_or_else(|| KlockError::SessionError(format!("Invalid stop time '{stop}'.")))?;
+    let stop_m: u32 = stop
+        .get(2..4)
+        .and_then(|m| m.parse().ok())
+        .ok_or_else(|| KlockError::SessionError(format!("Invalid stop time '{stop}'.")))?;
 
     let start_mins = (start_h * 60 + start_m) as i32;
     let stop_mins = (stop_h * 60 + stop_m) as i32;

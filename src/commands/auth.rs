@@ -62,8 +62,10 @@ async fn login() -> Result<()> {
         let id = login_board(&mut cfg, draft, &api_token)?;
         println!("{} Board integration '{}' saved.", "✓".green(), id);
     } else {
-        let platform_str =
-            prompt_select("Platform:", vec!["Jira".to_string(), "Clockify".to_string()])?;
+        let platform_str = prompt_select(
+            "Platform:",
+            vec!["Jira".to_string(), "Clockify".to_string()],
+        )?;
         let platform = if platform_str == "Jira" {
             ClockPlatform::Jira
         } else {
@@ -99,7 +101,10 @@ async fn login() -> Result<()> {
 }
 
 async fn logout() -> Result<()> {
-    let kind = prompt_select("Logout from:", vec!["Board".to_string(), "Clock".to_string()])?;
+    let kind = prompt_select(
+        "Logout from:",
+        vec!["Board".to_string(), "Clock".to_string()],
+    )?;
     let mut cfg = config::load_config()?;
 
     if kind == "Board" {
