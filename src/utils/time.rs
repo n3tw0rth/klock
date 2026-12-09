@@ -1,4 +1,4 @@
-use chrono::{Duration, Local, Timelike};
+use chrono::{Local, Timelike};
 
 use crate::error::{KlockError, Result};
 
@@ -54,7 +54,8 @@ pub fn hhmm_diff_hours(start: &str, stop: &str) -> Result<f32> {
     Ok((stop_mins - start_mins) as f32 / 60.0)
 }
 
-pub fn format_elapsed(d: Duration) -> String {
+#[cfg(feature = "tui")]
+pub fn format_elapsed(d: chrono::Duration) -> String {
     let total_minutes = d.num_minutes().max(0);
     let h = total_minutes / 60;
     let m = total_minutes % 60;
