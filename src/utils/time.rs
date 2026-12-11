@@ -24,6 +24,22 @@ pub fn parse_hhmm(input: &str) -> Result<String> {
     ))
 }
 
+/// Like `parse_hhmm`, but an empty input means "no time" instead of "now".
+pub fn parse_optional_hhmm(input: &str) -> Result<Option<String>> {
+    if input.trim().is_empty() {
+        return Ok(None);
+    }
+    parse_hhmm(input).map(Some)
+}
+
+/// clap value parser for HHMM flags: expands "now" and rejects bad input.
+pub fn hhmm_arg(input: &str) -> std::result::Result<String, String> {
+    if input.trim().is_empty() {
+        return Err("expected HHMM (e.g. 0930) or 'now'".to_string());
+    }
+    parse_hhmm(input).map_err(|_| "expected HHMM (e.g. 0930) or 'now'".to_string())
+}
+
 pub fn hhmm_diff_hours(start: &str, stop: &str) -> Result<f32> {
     let start_h: u32 = start
         .get(0..2)
@@ -108,5 +124,35 @@ mod tests {
         assert!(parse_hhmm("9999").is_err());
         assert!(parse_hhmm("abc").is_err());
         assert!(parse_hhmm("123").is_err());
+    }
+
+    #[test]
+    fn optional_empty_is_none() {
+        assert_eq!(parse_optional_hhmm("").unwrap(), None);
+        assert_eq!(parse_optional_hhmm("  ").unwrap(), None);
+    }
+
+    #[test]
+    fn optional_expands_and_validates() {
+        assert_eq!(
+            parse_optional_hhmm("0930").unwrap().as_deref(),
+            Some("0930")
+        );
+        assert_eq!(parse_optional_hhmm("now").unwrap().unwrap().len(), 4);
+        assert!(parse_optional_hhmm("2460").is_err());
+    }
+
+    #[test]
+    fn arg_expands_now() {
+        let s = hhmm_arg("now").unwrap();
+        assert_eq!(s.len(), 4);
+        assert!(s.chars().all(|c| c.is_ascii_digit()));
+    }
+
+    #[test]
+    fn arg_rejects_empty_and_invalid() {
+        assert!(hhmm_arg("").is_err());
+        assert!(hhmm_arg("930").is_err());
+        assert!(hhmm_arg("2500").is_err());
     }
 }

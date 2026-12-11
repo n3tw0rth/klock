@@ -1,5 +1,4 @@
 use colored::Colorize;
-use inquire::Text;
 
 use crate::config;
 use crate::error::{KlockError, Result};
@@ -7,7 +6,7 @@ use crate::services::sessions::{
     build_session, ensure_no_active_session, first_board_for_project, perform_search_tasks,
     resolve_project,
 };
-use crate::session::{fuzzy_select, prompt_select, prompt_text, prompt_time};
+use crate::session::{fuzzy_select, prompt_optional_time, prompt_select, prompt_text, prompt_time};
 
 pub async fn handle(
     project_code: Option<String>,
@@ -71,16 +70,7 @@ pub async fn handle(
 
     let end_time = match end {
         Some(e) => Some(e),
-        None => {
-            let t = Text::new("End time (HHMM, optional — press Enter to skip):")
-                .prompt()
-                .unwrap_or_default();
-            if t.is_empty() {
-                None
-            } else {
-                Some(t)
-            }
-        }
+        None => prompt_optional_time("End time (HHMM or 'now', optional — press Enter to skip):")?,
     };
 
     let active_date = config::load_active_date()?;

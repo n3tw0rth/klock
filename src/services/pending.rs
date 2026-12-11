@@ -1,6 +1,7 @@
 use crate::clocks::{build_clock, TimeEntry};
 use crate::config::models::{AppConfig, PendingStore};
 use crate::error::{KlockError, Result};
+use crate::utils::time::parse_optional_hhmm;
 
 #[derive(Debug, Clone, Default)]
 pub struct PendingPatch {
@@ -31,14 +32,22 @@ pub fn apply_patch(store: &mut PendingStore, idx: u32, patch: PendingPatch) -> R
         )));
     }
 
+    // Validate everything before changing the entry, so a bad field leaves it untouched.
+    let start = patch
+        .start
+        .as_deref()
+        .map(parse_optional_hhmm)
+        .transpose()?;
+    let end = patch.end.as_deref().map(parse_optional_hhmm).transpose()?;
+
     if let Some(h) = patch.hours {
         entry.hours = h;
     }
-    if let Some(s) = patch.start {
-        entry.start_time = Some(s);
+    if let Some(s) = start {
+        entry.start_time = s;
     }
-    if let Some(e) = patch.end {
-        entry.end_time = Some(e);
+    if let Some(e) = end {
+        entry.end_time = e;
     }
     if let Some(d) = patch.description {
         entry.description = d;
@@ -121,4 +130,69 @@ pub async fn push_all(cfg: &AppConfig, store: &mut PendingStore) -> PushReport {
     store.next_idx = next_idx;
     store.entries = remaining;
     report
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::models::PendingEntry;
+    use chrono::NaiveDate;
+
+    fn store_with_entry() -> PendingStore {
+        PendingStore {
+            next_idx: 2,
+            entries: vec![PendingEntry {
+                idx: 1,
+                clock_ids: vec!["jira".into()],
+                pushed_clock_ids: Vec::new(),
+                clock_id: None,
+                project_code: "JP".into(),
+                platform_project_name: "Project".into(),
+                task_id: "10001".into(),
+                task_key: Some("JP-1".into()),
+                task_title: "Task".into(),
+                description: "Task".into(),
+                date: NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(),
+                start_time: Some("0900".into()),
+                end_time: Some("1000".into()),
+                hours: 1.0,
+            }],
+        }
+    }
+
+    fn patch(start: Option<&str>, end: Option<&str>) -> PendingPatch {
+        PendingPatch {
+            start: start.map(String::from),
+            end: end.map(String::from),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn patch_expands_now() {
+        let mut store = store_with_entry();
+        apply_patch(&mut store, 1, patch(None, Some("now"))).unwrap();
+        let end = store.entries[0].end_time.clone().unwrap();
+        assert_eq!(end.len(), 4);
+        assert!(end.chars().all(|c| c.is_ascii_digit()));
+    }
+
+    #[test]
+    fn patch_empty_clears() {
+        let mut store = store_with_entry();
+        apply_patch(&mut store, 1, patch(Some(""), None)).unwrap();
+        assert_eq!(store.entries[0].start_time, None);
+    }
+
+    #[test]
+    fn patch_invalid_leaves_entry_untouched() {
+        let mut store = store_with_entry();
+        let mut p = patch(Some("0930"), Some("2500"));
+        p.hours = Some(5.0);
+        assert!(apply_patch(&mut store, 1, p).is_err());
+        let e = &store.entries[0];
+        assert_eq!(e.start_time.as_deref(), Some("0900"));
+        assert_eq!(e.end_time.as_deref(), Some("1000"));
+        assert_eq!(e.hours, 1.0);
+    }
 }

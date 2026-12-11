@@ -113,7 +113,7 @@ pub fn build_pending_entry(
         task_title: session.task_title.clone(),
         description: session.task_title.clone(),
         date: session.active_date,
-        start_time: session.start_time_override.clone(),
+        start_time: Some(start_str),
         end_time: Some(stop_hhmm.to_string()),
         hours,
     })
@@ -125,4 +125,48 @@ pub fn set_active_date(date: NaiveDate) -> Result<()> {
         config::save_session(&session)?;
     }
     config::save_active_date(date)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    fn project() -> ProjectConfig {
+        ProjectConfig {
+            code: "JP".into(),
+            board_ids: vec!["board".into()],
+            clock_ids: vec!["jira".into()],
+            platform_project_id: "10000".into(),
+            platform_project_name: "Project".into(),
+        }
+    }
+
+    fn session(start_override: Option<&str>) -> Session {
+        Session {
+            project_code: "JP".into(),
+            task_id: "10001".into(),
+            task_key: Some("JP-1".into()),
+            task_title: "Task".into(),
+            board_id: "board".into(),
+            started_at: Local.with_ymd_and_hms(2026, 12, 8, 9, 15, 0).unwrap(),
+            start_time_override: start_override.map(String::from),
+            end_time_override: None,
+            active_date: NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(),
+        }
+    }
+
+    #[test]
+    fn entry_stores_start_from_started_at_when_no_override() {
+        let entry = build_pending_entry(&session(None), &project(), "1015").unwrap();
+        assert_eq!(entry.start_time.as_deref(), Some("0915"));
+        assert!((entry.hours - 1.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn entry_stores_override_start() {
+        let entry = build_pending_entry(&session(Some("0800")), &project(), "0930").unwrap();
+        assert_eq!(entry.start_time.as_deref(), Some("0800"));
+        assert_eq!(entry.end_time.as_deref(), Some("0930"));
+    }
 }

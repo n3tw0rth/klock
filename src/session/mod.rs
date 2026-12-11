@@ -2,7 +2,7 @@ use chrono::NaiveDate;
 use inquire::{Confirm, DateSelect, Password, Select, Text};
 
 use crate::error::{KlockError, Result};
-use crate::utils::time::parse_hhmm;
+use crate::utils::time::{parse_hhmm, parse_optional_hhmm};
 
 pub fn fuzzy_select<T>(items: Vec<T>, label_fn: impl Fn(&T) -> String, prompt: &str) -> Result<T> {
     if items.is_empty() {
@@ -69,6 +69,22 @@ pub fn prompt_time(label: &str, default: Option<&str>) -> Result<String> {
             .map_err(|e| KlockError::ConfigError(e.to_string()))?;
         match parse_hhmm(&val) {
             Ok(s) => return Ok(s),
+            Err(_) => eprintln!("Invalid time format. Use HHMM (e.g. 0930) or 'now'."),
+        }
+    }
+}
+
+/// Prompt for an optional time. Empty input means "no time"; anything else must be HHMM or 'now'.
+pub fn prompt_optional_time(label: &str) -> Result<Option<String>> {
+    loop {
+        let val = match Text::new(label).prompt() {
+            Ok(v) => v,
+            // Esc skips the optional field, as before.
+            Err(inquire::InquireError::OperationCanceled) => return Ok(None),
+            Err(e) => return Err(KlockError::ConfigError(e.to_string())),
+        };
+        match parse_optional_hhmm(&val) {
+            Ok(t) => return Ok(t),
             Err(_) => eprintln!("Invalid time format. Use HHMM (e.g. 0930) or 'now'."),
         }
     }
