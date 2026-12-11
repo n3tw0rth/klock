@@ -1,5 +1,7 @@
 use clap::{Parser, Subcommand};
 
+use crate::utils::time::hhmm_arg;
+
 #[derive(Parser)]
 #[command(
     name = "klock",
@@ -36,17 +38,17 @@ pub enum Commands {
         project_code: Option<String>,
         /// Search string for filtering tasks
         search_string: Option<String>,
-        /// Override start time (HHMM)
-        #[arg(long)]
+        /// Override start time (HHMM or 'now')
+        #[arg(long, value_parser = hhmm_arg)]
         start: Option<String>,
-        /// Override end time (HHMM)
-        #[arg(long)]
+        /// Override end time (HHMM or 'now')
+        #[arg(long, value_parser = hhmm_arg)]
         end: Option<String>,
     },
     /// End the current session and log time
     Stop {
-        /// Stop time override (HHMM)
-        #[arg(long)]
+        /// Stop time override (HHMM or 'now')
+        #[arg(long, value_parser = hhmm_arg)]
         at: Option<String>,
     },
     /// Set the active date for time logging
@@ -78,11 +80,11 @@ pub enum PendingAction {
         /// Override hours (decimal)
         #[arg(long)]
         hours: Option<f32>,
-        /// Override start time (HHMM)
-        #[arg(long)]
+        /// Override start time (HHMM or 'now')
+        #[arg(long, value_parser = hhmm_arg)]
         start: Option<String>,
-        /// Override end time (HHMM)
-        #[arg(long)]
+        /// Override end time (HHMM or 'now')
+        #[arg(long, value_parser = hhmm_arg)]
         end: Option<String>,
         /// Override description (the [KEY] prefix is added on push)
         #[arg(long)]
